@@ -1,0 +1,178 @@
+# 최종 Implementation Plan: Global Life Science Platform
+
+> **Active Skill:** frontend-design, concise-planning  
+> **기준 문서:** `xml예시.md` (UI/UX 구현 상세서)  
+> **코딩 작업 X — 디자인 선택 + 작업 계획만 정리**
+
+---
+
+## 1. 디자인 레퍼런스 선택 결과
+
+### 🎯 히어로 섹션 레이아웃 — Better Stack 스타일
+
+> 참고: [Better Stack (supahero.io)](https://supahero.io/hero/better-stack)
+
+![Better Stack Hero](C:\Users\dbcdk\.gemini\antigravity\brain\279002d8-ec4a-4eb1-a0c8-99ce8bf590b0\better_stack_hero_1772513885222.png)
+
+**적용 방식:**
+- 중앙 정렬 대형 헤드라인 + 보조 텍스트 + CTA 버튼
+- 네이비(#0B1F3B) 다크 배경
+- 하단 파트너/고객 로고 행
+- 히어로 배경은 **사용자가 직접 선택** (Unicorn Studio 등)
+
+---
+
+### 🎯 하단 소개 섹션 — Tailwind UI Bento Grid ✅ 확정
+
+> 참고: [Tailwind UI Bento Grids](https://tailwindui.com/components/marketing/sections/bento-grids)
+
+**최종 선택: `Two row bento grid with three column second row`**
+
+**선택 이유:**
+- 🔹 **1행 2열(대형) + 2행 3열(소형)** 구조 → 핵심 정보(Mission) 강조 + 세부 소개 균형
+- 🔹 **Tailwind CSS 기반** → 프로젝트가 이미 TailwindCSS 사용 중이라 바로 적용 가능
+- 🔹 화이트 배경 + 깔끔한 카드 → 상세서 규격(다크 모드 없음)에 부합
+- 🔹 16px radius, subtle border, 적절한 여백 → `xml예시.md` 카드 규격과 일치
+
+**그리드 레이아웃:**
+
+```
+┌───────────────────┬───────────────────┐
+│    Mission (1/2)  │   Strategy (1/2)  │
+│   대형 카드        │   대형 카드        │
+├────────┬──────────┼──────────┤
+│Partner │ Research │   CEO    │
+│ (1/3)  │  (1/3)   │  (1/3)   │
+└────────┴──────────┴──────────┘
+  Desktop: 위 구조 그대로
+  Tablet:  1행 2열 + 2행 2열 + 3행 1열
+  Mobile:  전부 1열 스택
+```
+
+**각 카드 내용:**
+
+| 카드 | 위치 | 내용 |
+|-----|------|------|
+| **Mission** | 1행 좌 (대형) | 기업 비전 + 핵심 키워드 + 아이콘 |
+| **Strategy** | 1행 우 (대형) | 전략 모델 요약 + "더보기" CTA |
+| **Partnerships** | 2행 좌 | 파트너 로고 그리드 (4~6개) |
+| **Research** | 2행 중 | 최신 연구 수치/그래프 |
+| **CEO** | 2행 우 | 대표 사진 + 인사말 발췌 |
+
+**카드 스타일:**
+- `background: #FFFFFF`, `border: 1px solid #E2E8F0`
+- `border-radius: 16px`, `box-shadow: var(--shadow-1)`
+- `padding: 24px` (모바일 `20px`)
+- hover: `box-shadow: var(--shadow-2)`, `transform: translateY(-2px)`
+
+---
+
+## 2. 구현 계획 (6단계)
+
+> [!IMPORTANT]
+> 히어로 배경(Unicorn Studio)은 사용자가 직접 처리. 아래 계획에서 제외.
+
+---
+
+### 🔴 Phase 1: 디자인 토큰 시스템 완성 (최우선)
+
+**수정 파일:** [index.css](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/index.css), [tailwind.config.ts](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/tailwind.config.ts)
+
+- CSS 변수 22개 Color Token (HEX) 등록
+- Spacing 11개, Radius 5단계, Shadow 4단계, Motion 5개, Z-Index 8단계
+- Typography 유틸리티 10개 + 모바일 반응형
+- Tailwind 설정에 토큰 연결 + 5단계 브레이크포인트
+
+---
+
+### 🟠 Phase 2: 히어로 섹션 리디자인 (Better Stack 스타일)
+
+**수정 파일:** [Index.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/Index.tsx)
+
+```
+<section — full viewport, navy bg>
+  ├── 배경 영역 (사용자가 Unicorn Studio embed 삽입)
+  ├── <div class="relative z-10 text-center">
+  │    ├── <h1> Display 타이포 (48px/56px/700, M: 36px/44px)
+  │    ├── <p> BodyL 보조 텍스트
+  │    ├── CTA 버튼 그룹 (Primary L + Secondary L)
+  │    └── 파트너 로고 행 (grayscale, opacity 0.6)
+  └── </section>
+```
+
+---
+
+### 🟡 Phase 3: 벤토 그리드 소개 섹션 (Tailwind UI 스타일)
+
+**수정 파일:** [Index.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/Index.tsx), [index.css](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/index.css)
+
+- `Two row bento grid with three column second row` 레이아웃 구현
+- 1행: `grid-cols-2` (Mission + Strategy 대형 카드)
+- 2행: `grid-cols-3` (Partnerships + Research + CEO)
+- 반응형: T→2열, M→1열 스택
+- 카드 스타일: 위 규격 적용
+
+---
+
+### 🟢 Phase 4: 레이아웃 + 컴포넌트 규격 적용
+
+**수정 파일:** [Section.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/layout/Section.tsx), [Header.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/layout/Header.tsx), [Footer.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/layout/Footer.tsx), [button.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/ui/button.tsx), [input.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/ui/input.tsx), [card.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/ui/card.tsx), [dialog.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/ui/dialog.tsx), [drawer.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/ui/drawer.tsx), Toast 통합, [table.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/components/ui/table.tsx)
+
+- 섹션 패딩 3단계 (M 48px / T 64px / D 80px)
+- 컨테이너 패딩 3단계 (M 16px / T 24px / D 32px)
+- Button 3사이즈 × 3변형 × 7상태
+- Input/Textarea/Card/Modal/Drawer/Toast 상세서 규격 적용
+
+---
+
+### 🔵 Phase 5: 페이지별 상세 스타일링
+
+**수정 파일:** [Index.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/Index.tsx), [StrategicModel.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/StrategicModel.tsx), [Partnerships.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/Partnerships.tsx), [CEO.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/CEO.tsx), [Contact.tsx](file:///c:/Users/dbcdk/Desktop/Scientific%20News%20&%20Research%20website/src/pages/Contact.tsx)
+
+- 각 페이지 타이포/카드/그리드를 디자인 토큰에 맞게 보정
+- 파트너 로고 카드 규격 (min 160×96px)
+- Contact 폼 에러 공간 확보 + loading 버튼 상태
+
+---
+
+### ⚪ Phase 6: 접근성 + QA + 최종 검증
+
+- `:focus-visible` 링 통일 (`2px #2563EB + offset 2px`)
+- 아이콘 버튼 `aria-label`, 본문 링크 `underline`
+- SEO 메타데이터 (title, description, OG tags)
+- 5개 브레이크포인트 반응형 테스트 (375/768/1024/1280/1440px)
+- `npm run build` + `npm run lint` + `npm run test` 통과
+
+---
+
+## 3. Scope
+
+### In (범위 내)
+- 디자인 토큰 CSS 변수 시스템
+- Better Stack 스타일 히어로 레이아웃 (배경은 사용자 직접)
+- Tailwind UI 벤토 그리드 소개 섹션
+- 컴포넌트 상세서 규격 적합
+- 접근성 + SEO + 반응형
+
+### Out (범위 외)
+- ~~히어로 배경 (Unicorn Studio) — 사용자 직접 처리~~
+- 다크 모드 / Admin 페이지 / i18n / 백엔드 API
+
+---
+
+## 4. Open Questions
+
+1. **Toast 시스템**: Sonner vs shadcn Toast 중 어느 것을 유지할지?
+2. **이미지 에셋**: 플레이스홀더를 생성할지, 별도 제공받을지?
+
+---
+
+## 5. 레퍼런스 브라우징 기록
+
+````carousel
+![Supahero 히어로 갤러리](C:\Users\dbcdk\.gemini\antigravity\brain\279002d8-ec4a-4eb1-a0c8-99ce8bf590b0\supahero_review_1772513818782.webp)
+<!-- slide -->
+![BentoGrids 벤토 그리드](C:\Users\dbcdk\.gemini\antigravity\brain\279002d8-ec4a-4eb1-a0c8-99ce8bf590b0\bentogrids_review_1772513936760.webp)
+<!-- slide -->
+![Unicorn Studio 커뮤니티](C:\Users\dbcdk\.gemini\antigravity\brain\279002d8-ec4a-4eb1-a0c8-99ce8bf590b0\unicorn_studio_login_1772515389823.webp)
+````
